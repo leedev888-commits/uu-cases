@@ -18,7 +18,8 @@
     background: var(--bg);
     color: var(--text);
     font-family: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", system-ui, sans-serif;
-    padding: 32px 20px calc(150px + env(safe-area-inset-bottom));
+    padding: 32px 0 calc(150px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
     min-height: 100vh;
   }
   header { text-align: center; margin-bottom: 28px; }
@@ -37,6 +38,8 @@
     display: block;
     text-decoration: none;
     color: inherit;
+    /* 独立合成层，避免 WebView 在外侧边缘裁掉圆角 */
+    transform: translateZ(0);
   }
   .case .thumb {
     aspect-ratio: 3 / 4;
@@ -44,6 +47,7 @@
     background: #ccc;
     background-size: cover;
     background-position: center;
+    border-radius: 22px 22px 0 0;
     display: flex;
     align-items: center;
     justify-content: center;
