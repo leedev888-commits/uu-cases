@@ -71,23 +71,6 @@
     padding:3px 7px;border-radius:6px;letter-spacing:.2px;white-space:nowrap;
   }
 
-  /* 折角 */
-  .peel{
-    position:absolute;right:0;bottom:0;width:74px;height:74px;z-index:4;
-    clip-path:polygon(100% 0,100% 100%,0 100%);
-    background:linear-gradient(135deg,#3a3a3d 0%,#101012 38%,#000 100%);
-    opacity:.92;
-    display:flex;align-items:flex-end;justify-content:flex-end;
-    padding:0 9px 9px 0;
-  }
-  .peel::after{
-    content:"";position:absolute;left:0;top:0;width:100%;height:100%;
-    background:linear-gradient(120deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%);
-  }
-  .peel .peel-label{
-    position:relative;z-index:2;font-size:9px;font-weight:800;color:#fff;letter-spacing:.5px;
-  }
-
   .meta{padding:10px 2px 0;}
   .tname{display:block;font-size:13.5px;font-weight:700;color:#fff;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -97,49 +80,71 @@
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:2px 16px 24px;}
   .grid .tcard{width:auto;}
 
-  /* ===== 详情面板 ===== */
-  .mask{
-    position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);
-    opacity:0;pointer-events:none;transition:opacity .3s ease;
-    backdrop-filter:blur(2px);
+  /* ===== 全屏多图预览 ===== */
+  .viewer{
+    position:fixed;inset:0;z-index:100;background:#000;
+    display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;transform:scale(.96);
+    transition:opacity .26s ease,transform .3s cubic-bezier(.2,.8,.3,1);
   }
-  .mask.on{opacity:1;pointer-events:auto;}
-  .sheet{
-    position:fixed;left:0;right:0;bottom:0;z-index:80;max-width:480px;margin:0 auto;
-    background:#0d0d0f;border-radius:28px 28px 0 0;
-    border-top:1px solid rgba(255,255,255,.1);
-    transform:translateY(102%);transition:transform .38s cubic-bezier(.2,.9,.25,1);
-    padding:10px 20px calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
-    max-height:90vh;overflow-y:auto;
+  .viewer.on{opacity:1;pointer-events:auto;transform:scale(1);}
+
+  .v-top{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 8px;
   }
-  .sheet.on{transform:translateY(0);}
-  .grabber{width:38px;height:4px;border-radius:999px;background:rgba(255,255,255,.22);margin:0 auto 18px;}
-  .sheet-top{display:flex;gap:16px;}
-  .sheet-shot{
-    width:118px;flex:0 0 auto;aspect-ratio:9/19.2;border-radius:16px;overflow:hidden;
-    border:1px solid rgba(255,255,255,.1);background:#161618;
+  .v-close{
+    width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.08);color:#fff;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
   }
-  .sheet-shot img{width:100%;height:100%;object-fit:cover;display:block;}
-  .sheet-info{flex:1;min-width:0;padding-top:2px;}
-  .sheet-info h3{margin:0 0 6px;font-size:20px;font-weight:900;letter-spacing:-.3px;}
-  .sheet-info .by{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:5px;}
-  .sheet-info .by .dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(145deg,#FFE45C,#E9AE00);}
-  .stat-row{display:flex;gap:18px;margin-top:14px;}
-  .stat-row .s{display:flex;flex-direction:column;gap:2px;}
-  .stat-row .s b{font-size:14px;font-weight:800;}
-  .stat-row .s span{font-size:10px;color:var(--dim);}
-  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}
-  .tag{font-size:10.5px;color:#cfcfd4;background:rgba(255,255,255,.06);
-    border:1px solid var(--line);padding:4px 9px;border-radius:999px;}
-  .desc{font-size:12.5px;color:#9c9ca2;line-height:1.65;margin:16px 0 4px;}
-  .compat{
-    margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--panel);
-    border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;
+  .v-close svg{width:15px;height:15px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;}
+  .v-count{font-size:12px;color:#9b9ba1;letter-spacing:.5px;}
+  .v-count b{color:#fff;font-size:13px;}
+
+  .v-track{
+    flex:1 1 auto;display:flex;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scrollbar-width:none;
   }
-  .compat .k{font-size:11px;color:var(--dim);}
-  .compat .v{font-size:12px;font-weight:700;margin-top:3px;}
-  .compat .size{font-size:11px;color:var(--dim);text-align:right;}
-  .compat .size b{display:block;color:#fff;font-size:12px;font-weight:700;margin-bottom:2px;}
+  .v-track::-webkit-scrollbar{display:none;}
+  .v-slide{
+    position:relative;flex:0 0 100%;width:100%;height:100%;
+    scroll-snap-align:center;display:flex;align-items:center;justify-content:center;
+    padding:4px 28px;
+  }
+  .v-slide img{
+    max-width:100%;max-height:100%;object-fit:contain;display:block;
+    border-radius:20px;border:1px solid rgba(255,255,255,.1);
+    background:#0c0c0e;
+  }
+  .v-slide .v-tag{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+    font-size:10px;letter-spacing:1px;color:#c9c9cf;
+    background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);
+    padding:4px 10px;border-radius:999px;backdrop-filter:blur(8px);
+    white-space:nowrap;
+  }
+
+  .v-dots{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:12px 0 4px;
+  }
+  .v-dots i{
+    width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.28);
+    transition:all .25s ease;
+  }
+  .v-dots i.on{width:18px;background:var(--accent);}
+
+  .v-bottom{
+    flex:0 0 auto;padding:8px 20px calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
+  }
+  .v-head{display:flex;align-items:center;gap:8px;}
+  .v-head h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.3px;}
+  .v-plat{
+    font-size:9.5px;font-weight:900;color:#000;background:var(--accent);
+    padding:3px 7px;border-radius:6px;white-space:nowrap;
+  }
+  .v-sub{font-size:11.5px;color:var(--dim);margin-top:6px;}
 
   .btn-download{
     width:100%;margin-top:18px;border:0;border-radius:16px;padding:16px;
@@ -156,6 +161,47 @@
   }
   .btn-download span{position:relative;z-index:2;}
 
+  /* ===== 下载引导（二维码，全屏） ===== */
+  .qr-sheet{
+    position:fixed;inset:0;z-index:111;background:#000;
+    display:flex;flex-direction:column;align-items:center;
+    padding:calc(14px + env(safe-area-inset-top)) 22px calc(14px + env(safe-area-inset-bottom));
+    opacity:0;pointer-events:none;transform:scale(.97);
+    transition:opacity .26s ease,transform .3s cubic-bezier(.2,.8,.3,1);
+  }
+  .qr-sheet.on{opacity:1;pointer-events:auto;transform:scale(1);}
+  .qr-x{
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:20px;
+    width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.08);color:#fff;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .qr-x svg{width:15px;height:15px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;}
+
+  .qr-main{
+    flex:1 1 auto;width:100%;max-width:420px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:0;
+  }
+  .qr-title{margin:0 0 8px;font-size:21px;font-weight:900;letter-spacing:-.4px;}
+  .qr-sub{margin:0 0 22px;font-size:12.5px;color:var(--dim);line-height:1.6;text-align:center;}
+  .qr-box{
+    width:min(76vw,300px);padding:12px;border-radius:24px;
+    background:#fff;border:1px solid rgba(255,255,255,.14);
+  }
+  .qr-box img{width:100%;display:block;border-radius:14px;}
+  .qr-tip{margin:14px 0 0;font-size:11.5px;color:var(--dim);}
+
+  .qr-actions{
+    flex:0 0 auto;width:100%;max-width:420px;
+    padding-top:16px;margin-bottom:calc(var(--nav-h) + 6px);
+  }
+  .qr-close{
+    display:block;width:100%;margin-top:10px;padding:13px;border-radius:14px;
+    background:none;border:1px solid var(--line);color:#9b9ba1;
+    font-size:13.5px;font-family:inherit;cursor:pointer;
+  }
+
   /* ===== Toast ===== */
   .toast{
     position:fixed;left:50%;bottom:110px;z-index:120;transform:translate(-50%,14px);
@@ -171,90 +217,123 @@
 
   <!-- ===== 最新上架 ===== -->
   <section class="sec-head">
-    <h2 class="sec-title"><span class="txt">最新上架</span></h2>
+    <h2 class="sec-title"><span class="txt">主题分享</span></h2>
   </section>
   <div class="grid" id="grid"></div>
 </div>
 
-<!-- ===== 详情面板 ===== -->
-<div class="mask" id="mask" onclick="closeSheet()"></div>
-<div class="sheet" id="sheet">
-  <div class="grabber"></div>
-  <div class="sheet-top">
-    <div class="sheet-shot"><img id="sheetImg" src="" alt=""></div>
-    <div class="sheet-info">
-      <h3 id="sheetName">—</h3>
-      <div class="by"><span class="dot"></span><span id="sheetAuthor">空间主题站</span></div>
-      <div class="stat-row">
-        <div class="s"><b id="sheetDl">—</b><span>下载量</span></div>
-        <div class="s"><b id="sheetScore">—</b><span>评分</span></div>
-        <div class="s"><b id="sheetVer">—</b><span>版本</span></div>
-      </div>
-      <div class="tag-row" id="sheetTags"></div>
-    </div>
+<!-- ===== 全屏多图预览 ===== -->
+<div class="viewer" id="viewer">
+  <div class="v-top">
+    <button class="v-close" onclick="closeViewer()" aria-label="关闭">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="v-count"><b id="vIdx">1</b> / <span id="vTotal">1</span></span>
   </div>
-  <p class="desc" id="sheetDesc"></p>
-  <div class="compat">
-    <div>
-      <div class="k">适配平台</div>
-      <div class="v">HarmonyOS 4.0+ / MagicOS 8.0+</div>
+
+  <div class="v-track" id="vTrack"></div>
+
+  <div class="v-dots" id="vDots"></div>
+
+  <div class="v-bottom">
+    <div class="v-head">
+      <h3 id="vName">—</h3>
+      <span class="v-plat" id="vPlat"></span>
     </div>
-    <div class="size"><b id="sheetSize">—</b>安装包大小</div>
+    <div class="v-sub" id="vSub">—</div>
+    <button class="btn-download" id="btnDl" onclick="startDownload()">
+      <div class="fill" id="fill"></div>
+      <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11L12 15.5 16.5 11"/><path d="M5 19.5h14"/></svg>
+      <span id="btnTxt">下载主题</span>
+    </button>
   </div>
-  <button class="btn-download" id="btnDl" onclick="startDownload()">
-    <div class="fill" id="fill"></div>
-    <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11L12 15.5 16.5 11"/><path d="M5 19.5h14"/></svg>
-    <span id="btnTxt">下载主题</span>
+</div>
+
+<!-- ===== 下载引导：加群二维码（全屏） ===== -->
+<div class="qr-sheet" id="qrSheet">
+  <button class="qr-x" onclick="closeQr()" aria-label="关闭">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
+
+  <div class="qr-main">
+    <h3 class="qr-title">扫码进群下载</h3>
+    <p class="qr-sub">长按识别二维码进群<br>即可获取这套主题的完整安装包</p>
+    <div class="qr-box">
+      <img src="assets/images/qr_qq.jpg" alt="加群下载二维码">
+    </div>
+    <p class="qr-tip">长按图片可保存到相册，或点下方按钮保存</p>
+  </div>
+
+  <div class="qr-actions">
+    <a class="btn-download" href="assets/images/qr_qq.jpg" download="加群下载二维码.jpg" style="text-decoration:none;margin-top:0;">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11L12 15.5 16.5 11"/><path d="M5 19.5h14"/></svg>
+      <span>保存二维码</span>
+    </a>
+    <button class="qr-close" onclick="closeQr()">关闭</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  /* ===== 数据 ===== */
-  var THEMES = [
-    {
-      name:"黑红 02:35", cat:"极简", img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U2XnbDRynorCjZxZ1P0cvS12nqh",
-      dl:"12.4万", score:"4.9", ver:"v2.1", size:"3.2 MB", plat:"华为主题", rank:"NO.1",
-      tags:["数字时钟","高对比","锁屏组件"], desc:"红黑撞色的超大数字时钟，顶部日期胶囊可跟随系统时间。适合搭配纯黑壁纸使用。"
-    },
-    {
-      name:"Blue Bloom", cat:"花卉", img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gx16b1ku3ojF18xlxzScu6JhnQg",
-      dl:"8.7万", score:"4.8", ver:"v1.6", size:"4.1 MB", plat:"荣耀主题", rank:"",
-      tags:["扶桑花","渐变蓝","竖排文案"], desc:"深海军蓝渐变底 + 一朵蓝色扶桑花，底部黄色手写体时钟，解锁动画带水滴高光。"
-    },
-    {
-      name:"Y2K 甜心", cat:"潮流", img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Nr6JbJVCvoUYbXxXaLmcYnxfndg",
-      dl:"15.2万", score:"4.7", ver:"v3.0", size:"3.8 MB", plat:"小组件", rank:"",
-      tags:["粉色涂鸦","手写体","爱心元素"], desc:"洋红紫渐变 + 粉色手写涂鸦，底部金属光带随陀螺仪轻微位移，Y2K 复古味十足。"
-    },
-    {
-      name:"星环 Sunset", cat:"3D 空间", img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SPvEb2xnkoJpEExzbJscig5KnGj",
-      dl:"6.3万", score:"4.9", ver:"v1.2", size:"5.4 MB", plat:"华为主题", rank:"",
-      tags:["玻璃质感","3D 立体","氛围灯"], desc:"悬浮玻璃星环 + 水面倒影，支持息屏轻触时星环缓慢旋转，3D 空间主题的招牌款。"
-    },
-    {
-      name:"莫兰迪山丘", cat:"极简", img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QHlcbRrqjo9qCMxPckNcQubnn4X",
-      dl:"4.1万", score:"4.6", ver:"v1.0", size:"2.7 MB", plat:"荣耀主题", rank:"",
-      tags:["低饱和","几何拼接","日系"], desc:"雾绿与浅米色块拼接，叠加细腻颗粒噪点，长时间看屏幕也不累眼。"
-    },
-    {
-      name:"金月夜", cat:"3D 空间", img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MaISbBIoiodplRxBOmvc52sCnAH",
-      dl:"9.8万", score:"4.8", ver:"v2.4", size:"4.6 MB", plat:"小组件", rank:"",
-      tags:["金月","星空","静谧"], desc:"深空黑底配立体金月与星云，底部细体数字时钟，夜间自动降低整体亮度。"
-    }
+  /* ============================================================
+     ▼▼▼ 要维护的只有下面这张表，一行一个主题 ▼▼▼
+     字段顺序（少一个就出问题，顺序别乱）：
+       [ 名称, 平台, 锁屏图, 桌面图, 下载量, 包大小, 版本, 评分, 标签, 简介 ]
+     · 平台：填 "华为主题" / "荣耀主题" / "小组件"，填 "" 则不显示角标
+     · 锁屏图 / 桌面图：点开后的多图预览，按顺序左右滑动；桌面图填 "" 就只显示一张
+     · 图片可填相对路径 "assets/t1.jpg"（App 内置时用），或你自己的图床地址
+     · 标签：多个用中文顿号或竖线分隔都行，会自动拆成小标签
+     · 新增：复制任意一整行，改内容，粘贴在最后一行后面，注意行尾逗号
+     · 删除：整行删掉即可，不需要改其他地方
+     ============================================================ */
+  var ROWS = [
+    ["黑红 02:35","华为主题",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U2XnbDRynorCjZxZ1P0cvS12nqh",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P9UlbZA2IoKeGfxD3rUcZwnhnyb",
+      "12.4万","3.2 MB","v2.1","4.9","数字时钟|高对比|锁屏组件","红黑撞色的超大数字时钟，顶部日期胶囊可跟随系统时间，适合搭配纯黑壁纸使用。"],
+    ["Blue Bloom","荣耀主题",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gx16b1ku3ojF18xlxzScu6JhnQg",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V6vlbAz0kox425x8hegc2QzPnHQ",
+      "8.7万","4.1 MB","v1.6","4.8","扶桑花|渐变蓝|竖排文案","深海军蓝渐变底加一朵蓝色扶桑花，底部黄色手写体时钟，解锁动画带水滴高光。"],
+    ["Y2K 甜心","小组件",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Nr6JbJVCvoUYbXxXaLmcYnxfndg",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YzaZbwICZoQg9NxRf0jcivlDnWc",
+      "15.2万","3.8 MB","v3.0","4.7","粉色涂鸦|手写体|爱心元素","洋红紫渐变配粉色手写涂鸦，底部金属光带会随陀螺仪轻微位移，Y2K 复古味十足。"],
+    ["星环 Sunset","华为主题",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SPvEb2xnkoJpEExzbJscig5KnGj",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SjR5bES4AoZ7A6xiEGDc7PWkn0d",
+      "6.3万","5.4 MB","v1.2","4.9","玻璃质感|3D 立体|氛围灯","悬浮玻璃星环配水面倒影，息屏轻触时星环缓慢旋转，3D 空间主题的招牌款。"],
+    ["莫兰迪山丘","荣耀主题",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QHlcbRrqjo9qCMxPckNcQubnn4X",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RSYUbuUbuoWpTHx6MFAcDLdenEb",
+      "4.1万","2.7 MB","v1.0","4.6","低饱和|几何拼接|日系","雾绿与浅米色块拼接，叠加细腻颗粒噪点，长时间看屏幕也不累眼。"],
+    ["金月夜","小组件",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MaISbBIoiodplRxBOmvc52sCnAH",
+      "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YVVVbWwD2ogZbvx6fugcnOsvn3b",
+      "9.8万","4.6 MB","v2.4","4.8","金月|星空|静谧","深空黑底配立体金月与星云，底部细体数字时钟，夜间自动降低整体亮度。"]
   ];
+
+  /* 把表转换成页面用的对象，一般不用改 */
+  var THEMES = ROWS.map(function(r){
+    var imgs = [{src:r[2], label:"锁屏预览"}];
+    if(r[3]) imgs.push({src:r[3], label:"桌面预览"});
+    return {
+      name:r[0], plat:r[1], img:r[2], imgs:imgs,
+      dl:r[4], size:r[5], ver:r[6], score:r[7],
+      tags:(r[8] || "").split(/[|｜、]/), desc:r[9] || ""
+    };
+  });
 
   var curTheme = null;
 
   /* ===== 渲染 ===== */
   function cardHTML(t){
-    return '<article class="tcard" onclick="openSheet(' + THEMES.indexOf(t) + ')">' +
+    return '<article class="tcard" onclick="openViewer(' + THEMES.indexOf(t) + ')">' +
       '<div class="shot">' +
         (t.plat ? '<span class="plat">' + t.plat + '</span>' : '') +
         '<img src="' + t.img + '" alt="' + t.name + '" loading="lazy">' +
         '<div class="glow"></div>' +
-        '<div class="peel"><span class="peel-label">DOWNLOAD</span></div>' +
       '</div>' +
       '<div class="meta">' +
         '<span class="tname">' + t.name + '</span>' +
@@ -267,62 +346,69 @@
     document.getElementById("grid").innerHTML = THEMES.map(function(t){ return cardHTML(t); }).join("");
   }
 
-  /* ===== 详情面板 ===== */
-  function openSheet(i){
+  /* ===== 全屏多图预览 ===== */
+  function openViewer(i){
     curTheme = THEMES[i];
     var t = curTheme;
-    document.getElementById("sheetImg").src = t.img;
-    document.getElementById("sheetName").textContent = t.name;
-    document.getElementById("sheetAuthor").textContent = "空间主题站 · 酷安同款 3D 主题";
-    document.getElementById("sheetDl").textContent = t.dl;
-    document.getElementById("sheetScore").textContent = t.score;
-    document.getElementById("sheetVer").textContent = t.ver;
-    document.getElementById("sheetSize").textContent = t.size;
-    document.getElementById("sheetDesc").textContent = t.desc;
-    document.getElementById("sheetTags").innerHTML = t.tags.map(function(g){ return '<span class="tag">' + g + '</span>'; }).join("");
-    resetBtn();
-    document.getElementById("mask").classList.add("on");
-    document.getElementById("sheet").classList.add("on");
+
+    document.getElementById("vName").textContent = t.name;
+    var platEl = document.getElementById("vPlat");
+    platEl.textContent = t.plat || "";
+    platEl.style.display = t.plat ? "" : "none";
+    document.getElementById("vSub").textContent = t.dl + " 下载 · " + t.size + " · " + t.ver + " · 评分 " + t.score + " · " + t.tags.join(" / ");
+
+    /* 生成幻灯片 */
+    var track = document.getElementById("vTrack");
+    track.innerHTML = t.imgs.map(function(im){
+      return '<div class="v-slide"><img src="' + im.src + '" alt="' + t.name + '"><span class="v-tag">' + im.label + '</span></div>';
+    }).join("");
+    document.getElementById("vTotal").textContent = t.imgs.length;
+    document.getElementById("vIdx").textContent = 1;
+    document.getElementById("vDots").innerHTML = t.imgs.map(function(_, k){
+      return '<i' + (k === 0 ? ' class="on"' : '') + '></i>';
+    }).join("");
+
+    var v = document.getElementById("viewer");
+    v.classList.add("on");
+    document.body.style.overflow = "hidden";
+    track.scrollLeft = 0;
   }
 
-  function closeSheet(){
-    document.getElementById("mask").classList.remove("on");
-    document.getElementById("sheet").classList.remove("on");
+  function closeViewer(){
+    document.getElementById("viewer").classList.remove("on");
+    document.body.style.overflow = "";
     if(timer){ clearInterval(timer); timer = null; }
   }
 
-  /* ===== 下载流程 ===== */
+  /* 滑动时更新页码与圆点 */
+  document.getElementById("vTrack").addEventListener("scroll", function(){
+    var w = this.clientWidth || 1;
+    var idx = Math.round(this.scrollLeft / w);
+    if(idx < 0) idx = 0;
+    var total = curTheme ? curTheme.imgs.length : 1;
+    if(idx > total - 1) idx = total - 1;
+    document.getElementById("vIdx").textContent = idx + 1;
+    var dots = document.getElementById("vDots").children;
+    for(var k = 0; k < dots.length; k++){
+      dots[k].className = (k === idx) ? "on" : "";
+    }
+  });
+
+  /* ===== 下载：弹出加群二维码 ===== */
   var timer = null;
-  function resetBtn(){
-    var b = document.getElementById("btnDl");
-    b.classList.remove("done");
-    document.getElementById("fill").style.width = "0%";
-    document.getElementById("btnTxt").textContent = "下载主题";
-  }
 
   function startDownload(){
-    var b = document.getElementById("btnDl");
-    if(b.classList.contains("done")){
-      toast("已保存到「我的下载」，可直接应用到手机");
-      return;
-    }
-    if(timer) return;
-    var p = 0;
-    document.getElementById("btnTxt").textContent = "准备中… 0%";
-    timer = setInterval(function(){
-      p += Math.random() * 14 + 6;
-      if(p >= 100){ p = 100; }
-      document.getElementById("fill").style.width = p + "%";
-      document.getElementById("btnTxt").textContent = p < 100 ? "下载中… " + Math.floor(p) + "%" : "下载完成";
-      if(p >= 100){
-        clearInterval(timer); timer = null;
-        b.classList.add("done");
-        document.getElementById("fill").style.width = "0%";
-        document.getElementById("btnTxt").textContent = "已下载 · 去应用";
-        toast("下载完成，可在主题 App 中导入");
-      }
-    }, 260);
+    document.getElementById("qrSheet").classList.add("on");
   }
+
+  function closeQr(){
+    document.getElementById("qrSheet").classList.remove("on");
+  }
+
+  /* 点保存按钮后给个反馈（真实保存由 download 属性/长按完成） */
+  document.querySelector(".qr-sheet .btn-download").addEventListener("click", function(){
+    toast("已开始保存二维码");
+  });
 
   /* ===== Toast ===== */
   var toastTimer = null;
@@ -333,6 +419,16 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove("on"); }, 1900);
   }
+
+  /* Esc 关闭 */
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    if(document.getElementById("qrSheet").classList.contains("on")){
+      closeQr();
+    } else if(document.getElementById("viewer").classList.contains("on")){
+      closeViewer();
+    }
+  });
 
   render();
 </script>
