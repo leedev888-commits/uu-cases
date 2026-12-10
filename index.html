@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>主题分享 · U优视觉</title>
+<style>
+  :root{
+    --bg:#000;
+    --text:#fff;
+    --dim:#8b8b90;
+    --accent:#F7E008;
+    --radius-card:22px;
+    --nav-h:96px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+  body{
+    font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:contain;
+  }
+  .app{
+    max-width:480px;margin:0 auto;
+    padding:32px 16px calc(var(--nav-h) + 32px + env(safe-area-inset-bottom));
+    min-height:100vh;position:relative;overflow-x:hidden;
+  }
+
+  /* ===== 标题区（与 App 一致） ===== */
+  header{text-align:center;margin-bottom:28px;}
+  header h1{font-size:26px;font-weight:600;letter-spacing:1px;margin:0;}
+  header p{margin:10px 0 0;font-size:14px;color:var(--dim);line-height:1.7;}
+
+  /* ===== 卡片 ===== */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .tcard{cursor:pointer;position:relative;display:block;text-decoration:none;color:inherit;}
+  .shot{
+    position:relative;width:100%;aspect-ratio:9/19.2;overflow:hidden;
+    border-radius:var(--radius-card);background:#141416;
+    border:1px solid rgba(255,255,255,.08);
+    transition:transform .3s cubic-bezier(.2,.8,.3,1);
+    transform:translateZ(0);
+  }
+  .shot img{width:100%;height:100%;object-fit:cover;display:block;}
+  .tcard:active .shot{transform:scale(.97);}
+  .shot .glow{
+    position:absolute;inset:auto 0 0 0;height:45%;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));
+    pointer-events:none;
+  }
+  .shot .plat{
+    position:absolute;top:10px;right:10px;z-index:3;
+    font-size:9px;font-weight:900;color:#000;background:var(--accent);
+    padding:3px 7px;border-radius:6px;letter-spacing:.2px;white-space:nowrap;
+  }
+  .meta{padding:10px 2px 0;}
+  .tname{display:block;font-size:13.5px;font-weight:700;color:#fff;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tinfo{display:block;font-size:11px;color:var(--dim);margin-top:4px;}
+
+  /* ===== 全屏多图预览 ===== */
+  .viewer{
+    position:fixed;inset:0;z-index:100;background:#000;
+    display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;transform:scale(.96);
+    transition:opacity .26s ease,transform .3s cubic-bezier(.2,.8,.3,1);
+  }
+  .viewer.on{opacity:1;pointer-events:auto;transform:scale(1);}
+  .v-top{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 8px;
+  }
+  .v-close{
+    width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.08);color:#fff;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .v-close svg{width:15px;height:15px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;}
+  .v-count{font-size:12px;color:#9b9ba1;letter-spacing:.5px;}
+  .v-count b{color:#fff;font-size:13px;}
+
+  .v-track{
+    flex:1 1 auto;display:flex;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scrollbar-width:none;
+  }
+  .v-track::-webkit-scrollbar{display:none;}
+  .v-slide{
+    position:relative;flex:0 0 100%;width:100%;height:100%;
+    scroll-snap-align:center;display:flex;align-items:center;justify-content:center;
+    padding:4px 28px;
+  }
+  .v-slide img{
+    max-width:100%;max-height:100%;object-fit:contain;display:block;
+    border-radius:20px;border:1px solid rgba(255,255,255,.1);
+    background:#0c0c0e;
+  }
+  .v-slide .v-tag{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+    font-size:10px;letter-spacing:1px;color:#c9c9cf;
+    background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);
+    padding:4px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .v-dots{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:12px 0 4px;
+  }
+  .v-dots i{
+    width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.28);
+    transition:all .25s ease;
+  }
+  .v-dots i.on{width:18px;background:var(--accent);}
+  .v-bottom{flex:0 0 auto;padding:8px 20px calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));}
+  .v-head{display:flex;align-items:center;gap:8px;}
+  .v-head h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.3px;}
+  .v-plat{
+    font-size:9.5px;font-weight:900;color:#000;background:var(--accent);
+    padding:3px 7px;border-radius:6px;white-space:nowrap;
+  }
+  .v-sub{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.5;}
+  .btn-download{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;margin-top:18px;border:0;border-radius:16px;padding:16px;
+    background:var(--accent);color:#000;font-size:15.5px;font-weight:900;
+    font-family:inherit;cursor:pointer;transition:transform .18s ease;
+  }
+  .btn-download:active{transform:scale(.98);}
+
+  /* ===== 二维码引导 ===== */
+  .qr-sheet{
+    position:fixed;inset:0;z-index:111;background:#000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 22px calc(14px + env(safe-area-inset-bottom));
+    opacity:0;pointer-events:none;transform:scale(.97);
+    transition:opacity .26s ease,transform .3s cubic-bezier(.2,.8,.3,1);
+  }
+  .qr-sheet.on{opacity:1;pointer-events:auto;transform:scale(1);}
+  .qr-x{
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:20px;
+    width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.08);color:#fff;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .qr-x svg{width:15px;height:15px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round;}
+  .qr-title{margin:0 0 8px;font-size:21px;font-weight:900;letter-spacing:-.4px;text-align:center;}
+  .qr-sub{margin:0 0 22px;font-size:12.5px;color:var(--dim);line-height:1.6;text-align:center;}
+  .qr-img{
+    width:min(84vw,340px);display:block;border-radius:22px;
+  }
+  .qr-actions{width:100%;max-width:420px;margin-top:16px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>主题分享</h1>
+    <p>华为&荣耀主题设计分享<br>每处细节，都在代码里被忠实还原</p>
+  </header>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- 全屏多图预览 -->
+<div class="viewer" id="viewer">
+  <div class="v-top">
+    <span class="v-count"><b id="vIdx">1</b> / <span id="vTotal">1</span></span>
+    <button class="v-close" onclick="closeViewer()" aria-label="关闭">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="v-track" id="vTrack"></div>
+  <div class="v-dots" id="vDots"></div>
+  <div class="v-bottom">
+    <div class="v-head">
+      <h3 id="vName">—</h3>
+      <span class="v-plat" id="vPlat"></span>
+    </div>
+    <div class="v-sub" id="vSub">—</div>
+    <button class="btn-download" onclick="openQr()">下载主题</button>
+  </div>
+</div>
+
+<!-- 二维码引导 -->
+<div class="qr-sheet" id="qrSheet">
+  <button class="qr-x" onclick="closeQr()" aria-label="关闭">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <h3 class="qr-title">扫码进群下载</h3>
+  <p class="qr-sub">用手机扫一扫进群<br>即可获取这套主题的完整安装包</p>
+  <img class="qr-img" src="images/qr_qq.jpg" alt="加群下载二维码">
+  <div class="qr-actions">
+    <a class="btn-download" href="images/qr_qq.jpg" download="加群下载二维码.jpg" style="text-decoration:none;margin-top:0;">
+      保存二维码
+    </a>
+  </div>
+</div>
+
+<script>
+  /* 数据唯一来源：同目录 cases.json（App 端也读取这份文件） */
+  var FALLBACK = {
+    "cases": [
+      {"name":"黑红 02:35","plat":"华为主题","lock":"images/t1.jpg","home":"images/h1.jpg",
+       "size":"3.2 MB",
+       "tags":"数字时钟|高对比|锁屏组件","desc":"红黑撞色的超大数字时钟"},
+      {"name":"Blue Bloom","plat":"荣耀主题","lock":"images/t2.jpg","home":"images/h2.jpg",
+       "size":"4.1 MB",
+       "tags":"扶桑花|渐变蓝|竖排文案","desc":"深海军蓝渐变底加一朵蓝色扶桑花"},
+      {"name":"Y2K 甜心","plat":"小组件","lock":"images/t3.jpg","home":"images/h3.jpg",
+       "size":"3.8 MB",
+       "tags":"粉色涂鸦|手写体|爱心元素","desc":"洋红紫渐变配粉色手写涂鸦"},
+      {"name":"星环 Sunset","plat":"华为主题","lock":"images/t4.jpg","home":"images/h4.jpg",
+       "size":"5.4 MB",
+       "tags":"玻璃质感|3D 立体|氛围灯","desc":"悬浮玻璃星环配水面倒影"},
+      {"name":"莫兰迪山丘","plat":"荣耀主题","lock":"images/t5.jpg","home":"images/h5.jpg",
+       "size":"2.7 MB",
+       "tags":"低饱和|几何拼接|日系","desc":"雾绿与浅米色块拼接"},
+      {"name":"金月夜","plat":"小组件","lock":"images/t6.jpg","home":"images/h6.jpg",
+       "size":"4.6 MB",
+       "tags":"金月|星空|静谧","desc":"深空黑底配立体金月与星云"}
+    ]
+  };
+
+  var THEMES = [];
+  var cur = null;
+
+  function normalize(raw) {
+    var list = (raw && raw.cases) || [];
+    return list.map(function (r) {
+      var imgs = [];
+      if (Array.isArray(r.images)) {
+        r.images.forEach(function (it) {
+          if (typeof it === "string" && it) imgs.push({src: it, label: ""});
+          else if (it && it.src) imgs.push({src: it.src, label: it.label || ""});
+        });
+      }
+      if (!imgs.length) {
+        if (r.lock) imgs.push({src: r.lock, label: "锁屏预览"});
+        if (r.home) imgs.push({src: r.home, label: "桌面预览"});
+      }
+      if (!imgs.length) imgs.push({src: "", label: "预览"});
+      imgs.forEach(function (im, k) {
+        if (!im.label) im.label = imgs.length > 1 ? "预览 " + (k + 1) : "预览";
+      });
+      return {
+        name: r.name || r.title || "",
+        plat: r.plat || "",
+        img: r.lock || r.home || r.image || "",
+        imgs: imgs,
+        dl: r.dl || "", size: r.size || "",
+        ver: r.ver || "", score: r.score || "",
+        tags: (r.tags || "").split(/[|｜、]/).filter(Boolean),
+        desc: r.desc || ""
+      };
+    });
+  }
+
+  function cardHTML(t, i) {
+    return '<article class="tcard" onclick="openViewer(' + i + ')">' +
+      '<div class="shot">' +
+        (t.plat ? '<span class="plat">' + t.plat + '</span>' : '') +
+        (t.img ? '<img src="' + t.img + '" alt="' + t.name + '" loading="lazy">' : '') +
+        '<div class="glow"></div>' +
+      '</div>' +
+      '<div class="meta">' +
+        '<span class="tname">' + t.name + '</span>' +
+        '<span class="tinfo">' + t.size + '</span>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function render() {
+    document.getElementById("grid").innerHTML =
+      THEMES.map(function (t, i) { return cardHTML(t, i); }).join("");
+  }
+
+  function openViewer(i) {
+    cur = THEMES[i];
+    var t = cur;
+    document.getElementById("vName").textContent = t.name;
+    var plat = document.getElementById("vPlat");
+    plat.textContent = t.plat;
+    plat.style.display = t.plat ? "" : "none";
+
+    var parts = [];
+    if (t.size) parts.push(t.size);
+    if (t.tags.length) parts.push(t.tags.join(" / "));
+    document.getElementById("vSub").textContent = parts.join(" · ") || t.desc;
+
+    document.getElementById("vTrack").innerHTML = t.imgs.map(function (im) {
+      return '<div class="v-slide">' +
+        (im.src ? '<img src="' + im.src + '" alt="' + t.name + '">' : '') +
+        '<span class="v-tag">' + im.label + '</span></div>';
+    }).join("");
+    document.getElementById("vTotal").textContent = t.imgs.length;
+    document.getElementById("vIdx").textContent = 1;
+    document.getElementById("vDots").innerHTML = t.imgs.map(function (_, k) {
+      return '<i' + (k === 0 ? ' class="on"' : '') + '></i>';
+    }).join("");
+
+    var v = document.getElementById("viewer");
+    v.classList.add("on");
+    document.body.style.overflow = "hidden";
+    document.getElementById("vTrack").scrollLeft = 0;
+  }
+
+  function closeViewer() {
+    document.getElementById("viewer").classList.remove("on");
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("vTrack").addEventListener("scroll", function () {
+    var w = this.clientWidth || 1;
+    var idx = Math.round(this.scrollLeft / w);
+    var total = cur ? cur.imgs.length : 1;
+    if (idx < 0) idx = 0;
+    if (idx > total - 1) idx = total - 1;
+    document.getElementById("vIdx").textContent = idx + 1;
+    var dots = document.getElementById("vDots").children;
+    for (var k = 0; k < dots.length; k++) dots[k].className = (k === idx) ? "on" : "";
+  });
+
+  function openQr() { document.getElementById("qrSheet").classList.add("on"); }
+  function closeQr() { document.getElementById("qrSheet").classList.remove("on"); }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (document.getElementById("qrSheet").classList.contains("on")) closeQr();
+    else closeViewer();
+  });
+
+  THEMES = normalize(FALLBACK);
+  render();
+
+  fetch("cases.json?t=" + Date.now())
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || !data.cases || !data.cases.length) return;
+      THEMES = normalize(data);
+      render();
+    })
+    .catch(function () {});
+</script>
+</body>
+</html>

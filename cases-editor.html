@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主题数据编辑工具 · cases.json</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --panel:#141416; --panel2:#1c1c1f; --line:#2a2a2e;
+    --text:#f2f2f3; --dim:#8b8b90; --accent:#F7E008; --danger:#ff5b5b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+    font-size:14px;
+  }
+  header{
+    position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;
+    padding:14px 20px;background:rgba(10,10,11,.92);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  header h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.3px}
+  header .sp{flex:1}
+  button{
+    font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+    color:var(--text);padding:8px 14px;
+  }
+  button:hover{background:#242428}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#000}
+  button.danger{color:var(--danger);border-color:#3a2222;background:#1d1414}
+  button.mini{padding:4px 9px;font-size:12px;border-radius:8px}
+  .wrap{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 57px)}
+  .list{border-right:1px solid var(--line);padding:14px 12px;overflow:auto}
+  .item{
+    padding:10px 12px;border-radius:12px;margin-bottom:6px;cursor:pointer;
+    border:1px solid transparent;background:var(--panel);
+  }
+  .item:hover{background:var(--panel2)}
+  .item.on{border-color:var(--accent)}
+  .item .n{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .p{font-size:11px;color:var(--dim);margin-top:2px}
+  .main{padding:18px 22px 60px;overflow:auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.5px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:block;font-size:11.5px;color:var(--dim);margin:0 0 5px}
+  input,textarea{
+    width:100%;background:#0f0f11;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);font-family:inherit;font-size:13.5px;padding:10px 12px;outline:none;
+  }
+  input:focus,textarea:focus{border-color:#4a4a50}
+  textarea{resize:vertical;min-height:68px;line-height:1.5}
+  .field{margin-bottom:12px}
+  .imgrow{display:grid;grid-template-columns:1fr 150px 34px;gap:8px;margin-bottom:8px;align-items:center}
+  .imgrow .del{
+    width:34px;height:34px;padding:0;border-radius:9px;background:#1d1414;
+    border:1px solid #3a2222;color:var(--danger);font-size:14px;
+  }
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .hint{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:8px}
+  .preview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pv{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+  .pv .ph{aspect-ratio:9/19.2;background:#0f0f11;display:flex;align-items:center;justify-content:center;color:#3a3a40;font-size:11px;overflow:hidden}
+  .pv img{width:100%;height:100%;object-fit:cover;display:block}
+  .pv .meta{padding:7px 9px;font-size:11px;color:var(--dim)}
+  .pv .meta b{display:block;color:#fff;font-size:12px;margin-bottom:2px}
+  .empty{color:var(--dim);font-size:13px;text-align:center;padding:60px 0}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#F7E008;color:#000;font-weight:700;font-size:13px;padding:10px 18px;
+    border-radius:999px;opacity:0;pointer-events:none;transition:.24s;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:860px){
+    .wrap{grid-template-columns:1fr}
+    .list{border-right:0;border-bottom:1px solid var(--line);max-height:200px}
+    .row{grid-template-columns:1fr}
+    .preview{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>主题数据编辑 · cases.json</h1>
+  <span class="sp"></span>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <button onclick="document.getElementById('importFile').click()">导入 JSON</button>
+  <button onclick="addCase()">＋ 新增主题</button>
+  <button class="primary" onclick="exportJson()">导出 cases.json</button>
+</header>
+
+<div class="wrap">
+  <div class="list" id="list"></div>
+  <div class="main" id="main">
+    <div class="empty">左侧还没有数据，点右上角「＋ 新增主题」或「导入 JSON」</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  var KEY = "liquid_dock_cases_editor";
+  var cases = [];
+  var cur = -1;
+
+  function $(id){ return document.getElementById(id); }
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.classList.remove("on"); }, 1600);
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (raw) cases = JSON.parse(raw) || [];
+    }catch(e){ cases = []; }
+    if (!cases.length) cases = [];
+  }
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(cases)); }catch(e){}
+  }
+
+  function blank(){
+    return {
+      name: "新主题",
+      plat: "华为主题",
+      size: "",
+      tags: "",
+      desc: "",
+      images: []
+    };
+  }
+
+  function addCase(){
+    cases.push(blank());
+    cur = cases.length - 1;
+    save(); render();
+    toast("已新增");
+  }
+
+  function delCase(i){
+    if (!confirm("删除「" + (cases[i].name || "未命名") + "」？")) return;
+    cases.splice(i, 1);
+    if (cur >= cases.length) cur = cases.length - 1;
+    save(); render();
+  }
+
+  function move(i, d){
+    var j = i + d;
+    if (j < 0 || j >= cases.length) return;
+    var t = cases[i]; cases[i] = cases[j]; cases[j] = t;
+    cur = j;
+    save(); render();
+  }
+
+  function renderList(){
+    var box = $("list");
+    box.innerHTML = "";
+    if (!cases.length){
+      box.innerHTML = '<div class="hint" style="padding:8px 4px">暂无数据</div>';
+      return;
+    }
+    cases.forEach(function(c, i){
+      var d = document.createElement("div");
+      d.className = "item" + (i === cur ? " on" : "");
+      d.innerHTML = '<div class="n"></div><div class="p"></div>';
+      d.querySelector(".n").textContent = c.name || "未命名";
+      d.querySelector(".p").textContent = (c.plat || "—") + " · " + (c.images ? c.images.length : 0) + " 张图";
+      d.onclick = function(){ cur = i; render(); };
+      box.appendChild(d);
+    });
+  }
+
+  function renderEditor(){
+    var main = $("main");
+    if (cur < 0 || !cases[cur]){
+      main.innerHTML = '<div class="empty">左侧还没有数据，点右上角「＋ 新增主题」或「导入 JSON」</div>';
+      return;
+    }
+    var c = cases[cur];
+    main.innerHTML = '';
+
+    // 基本信息
+    var info = document.createElement("div");
+    info.className = "card";
+    info.innerHTML =
+      '<h2>基本信息</h2>' +
+      '<div class="row">' +
+        '<div class="field"><label>名称 name</label><input id="f_name"></div>' +
+        '<div class="field"><label>平台 plat（角标）</label><input id="f_plat" placeholder="华为主题 / 荣耀主题 / 小组件"></div>' +
+      '</div>' +
+      '<div class="row">' +
+        '<div class="field"><label>大小 size</label><input id="f_size" placeholder="3.2 MB"></div>' +
+        '<div class="field"><label>标签 tags（用 | 分隔）</label><input id="f_tags" placeholder="数字时钟|高对比|锁屏组件"></div>' +
+      '</div>' +
+      '<div class="field"><label>描述 desc（信息行没内容时兜底显示）</label><textarea id="f_desc"></textarea></div>' +
+      '<div class="tools">' +
+        '<button class="mini" onclick="move(' + cur + ',-1)">上移</button>' +
+        '<button class="mini" onclick="move(' + cur + ',1)">下移</button>' +
+        '<span class="sp" style="flex:1"></span>' +
+        '<button class="mini danger" onclick="delCase(' + cur + ')">删除这个主题</button>' +
+      '</div>';
+    main.appendChild(info);
+    $("f_name").value = c.name || "";
+    $("f_plat").value = c.plat || "";
+    $("f_size").value = c.size || "";
+    $("f_tags").value = c.tags || "";
+    $("f_desc").value = c.desc || "";
+    bind("f_name", "name"); bind("f_plat", "plat"); bind("f_size", "size");
+    bind("f_tags", "tags"); bind("f_desc", "desc");
+
+    // 预览图
+    var imgs = document.createElement("div");
+    imgs.className = "card";
+    imgs.innerHTML = '<h2>预览图（数量随意，第一张作为卡片封面）</h2><div id="imgRows"></div>' +
+      '<div class="tools">' +
+        '<button class="mini" onclick="addImage()">＋ 添加一行</button>' +
+        '<button class="mini" onclick="pickImages()">从本地选择图片…</button>' +
+      '</div>' +
+      '<div class="hint">路径建议写成 <code>images/文件名.jpg</code>，和 GitHub 仓库里的 images 目录一致。' +
+      '本地选图只会自动填好路径，图片本身仍需你自己上传到仓库。</div>' +
+      '<input type="file" id="imgFile" accept="image/*" multiple hidden>';
+    main.appendChild(imgs);
+
+    var rows = $("imgRows");
+    (c.images || []).forEach(function(im, k){
+      var row = document.createElement("div");
+      row.className = "imgrow";
+      row.innerHTML =
+        '<input class="src" placeholder="images/xxx.jpg">' +
+        '<input class="lab" placeholder="标签，如 锁屏预览">' +
+        '<button class="del">✕</button>';
+      row.querySelector(".src").value = im.src || "";
+      row.querySelector(".lab").value = im.label || "";
+      row.querySelector(".src").oninput = function(){
+        c.images[k].src = this.value.trim();
+        save();
+      };
+      row.querySelector(".lab").oninput = function(){
+        c.images[k].label = this.value.trim();
+        save();
+      };
+      row.querySelector(".del").onclick = function(){
+        c.images.splice(k, 1);
+        save(); render();
+      };
+      rows.appendChild(row);
+    });
+    $("imgFile").onchange = function(){
+      var files = Array.prototype.slice.call(this.files || []);
+      files.forEach(function(f){
+        c.images.push({ src: "images/" + f.name, label: "" });
+      });
+      save(); render();
+      if (files.length) toast("已添加 " + files.length + " 个路径，记得上传图片");
+    };
+
+    // 预览
+    var pv = document.createElement("div");
+    pv.className = "card";
+    pv.innerHTML = '<h2>预览（本地图片路径需在网站目录下才能显示）</h2><div class="preview" id="pvBox"></div>' +
+      '<div class="hint">这个预览只用于检查文案与张数，真实效果请以网页/App 为准。</div>';
+    main.appendChild(pv);
+
+    var box = $("pvBox");
+    var show = (c.images || []).slice(0, 6);
+    if (!show.length) show = [{src:"", label:""}];
+    show.forEach(function(im){
+      var el = document.createElement("div");
+      el.className = "pv";
+      el.innerHTML =
+        '<div class="ph">' + (im.src ? '<img alt="">' : '无图') + '</div>' +
+        '<div class="meta"><b></b><span></span></div>';
+      el.querySelector("b").textContent = c.name || "未命名";
+      el.querySelector("span").textContent = [c.size, c.tags].filter(Boolean).join(" · ");
+      if (im.src){
+        var img = el.querySelector("img");
+        img.src = im.src;
+        img.onerror = function(){
+          this.parentNode.innerHTML = '<span style="padding:0 8px;text-align:center">' + im.src + '</span>';
+        };
+      }
+      box.appendChild(el);
+    });
+  }
+
+  function bind(id, key){
+    var el = $(id);
+    el.oninput = function(){
+      cases[cur][key] = this.value;
+      save();
+      renderList();
+    };
+  }
+
+  function addImage(){
+    cases[cur].images = cases[cur].images || [];
+    cases[cur].images.push({ src: "", label: "" });
+    save(); render();
+  }
+
+  function pickImages(){ $("imgFile").click(); }
+
+  function render(){
+    renderList();
+    renderEditor();
+  }
+
+  // ===== 导入 =====
+  $("importFile").onchange = function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var data = JSON.parse(r.result);
+        var list = data.cases || data;
+        if (!Array.isArray(list)) throw new Error("格式不对");
+        cases = list.map(normalize);
+        cur = cases.length ? 0 : -1;
+        save(); render();
+        toast("导入成功：" + cases.length + " 个主题");
+      }catch(e){
+        alert("导入失败：" + e.message);
+      }
+      $("importFile").value = "";
+    };
+    r.readAsText(f, "utf-8");
+  };
+
+  function normalize(o){
+    o = o || {};
+    var imgs = [];
+    if (Array.isArray(o.images)){
+      o.images.forEach(function(it){
+        if (typeof it === "string") imgs.push({src: it, label: ""});
+        else if (it && it.src) imgs.push({src: it.src, label: it.label || ""});
+      });
+    } else {
+      if (o.lock) imgs.push({src: o.lock, label: "锁屏预览"});
+      if (o.home) imgs.push({src: o.home, label: "桌面预览"});
+    }
+    return {
+      name: o.name || o.title || "",
+      plat: o.plat || "",
+      size: o.size || "",
+      tags: o.tags || "",
+      desc: o.desc || "",
+      images: imgs
+    };
+  }
+
+  // ===== 导出 =====
+  function build(){
+    return {
+      cases: cases.map(function(c){
+        return {
+          name: c.name || "",
+          plat: c.plat || "",
+          size: c.size || "",
+          tags: c.tags || "",
+          desc: c.desc || "",
+          images: (c.images || []).filter(function(im){ return im.src; }).map(function(im){
+            var o = { src: im.src };
+            if (im.label) o.label = im.label;
+            return o;
+          })
+        };
+      })
+    };
+  }
+
+  function exportJson(){
+    var json = JSON.stringify(build(), null, 2);
+    var blob = new Blob([json], {type: "application/json;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cases.json";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    toast("已导出 cases.json，上传覆盖仓库里的同名文件即可");
+  }
+
+  load();
+  render();
+</script>
+</body>
+</html>

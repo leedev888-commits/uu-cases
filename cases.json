@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "name": "黑红 02:35",
+      "plat": "华为主题",
+      "size": "3.2 MB",
+      "tags": "数字时钟|高对比|锁屏组件",
+      "desc": "红黑撞色的超大数字时钟，顶部日期胶囊可跟随系统时间，适合搭配纯黑壁纸使用。",
+      "images": [
+        {
+          "src": "images/t1.jpg",
+          "label": "锁屏预览"
+        },
+        {
+          "src": "images/h1.jpg",
+          "label": "桌面预览"
+        }
+      ]
+    },
+    {
+      "name": "Blue Bloom",
+      "plat": "荣耀主题",
+      "size": "4.1 MB",
+      "tags": "扶桑花|渐变蓝|竖排文案",
+      "desc": "深海军蓝渐变底加一朵蓝色扶桑花，底部黄色手写体时钟，解锁动画带水滴高光。",
+      "images": [
+        {
+          "src": "images/t2.jpg",
+          "label": "锁屏预览"
+        },
+        {
+          "src": "images/h2.jpg",
+          "label": "桌面预览"
+        }
+      ]
+    },
+    {
+      "name": "Y2K 甜心",
+      "plat": "小组件",
+      "size": "3.8 MB",
+      "tags": "粉色涂鸦|手写体|爱心元素",
+      "desc": "洋红紫渐变配粉色手写涂鸦，底部金属光带会随陀螺仪轻微位移，Y2K 复古味十足。",
+      "images": [
+        {
+          "src": "images/t3.jpg",
+          "label": "锁屏预览"
+        },
+        {
+          "src": "images/h3.jpg",
+          "label": "桌面预览"
+        }
+      ]
+    },
+    {
+      "name": "星环 Sunset",
+      "plat": "华为主题",
+      "size": "5.4 MB",
+      "tags": "玻璃质感|3D 立体|氛围灯",
+      "desc": "悬浮玻璃星环配水面倒影，息屏轻触时星环缓慢旋转，3D 空间主题的招牌款。",
+      "images": [
+        {
+          "src": "images/t4.jpg",
+          "label": "锁屏预览"
+        },
+        {
+          "src": "images/h4.jpg",
+          "label": "桌面预览"
+        }
+      ]
+    },
+    {
+      "name": "莫兰迪山丘",
+      "plat": "荣耀主题",
+      "size": "2.7 MB",
+      "tags": "低饱和|几何拼接|日系",
+      "desc": "雾绿与浅米色块拼接，叠加细腻颗粒噪点，长时间看屏幕也不累眼。",
+      "images": [
+        {
+          "src": "images/t5.jpg",
+          "label": "锁屏预览"
+        },
+        {
+          "src": "images/h5.jpg",
+          "label": "桌面预览"
+        }
+      ]
+    },
+    {
+      "name": "金月夜",
+      "plat": "小组件",
+      "size": "4.6 MB",
+      "tags": "金月|星空|静谧",
+      "desc": "深空黑底配立体金月与星云，底部细体数字时钟，夜间自动降低整体亮度。",
+      "images": [
+        {
+          "src": "images/t6.jpg",
+          "label": "锁屏预览"
+        },
+        {
+          "src": "images/h6.jpg",
+          "label": "桌面预览"
+        }
+      ]
+    }
+  ]
+}
