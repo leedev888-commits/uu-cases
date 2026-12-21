@@ -2,7 +2,7 @@
   "cases": [
     {
       "name": "ColorOS 17",
-      "plat": "华为鸿蒙4.2",
+      "plat": "华为&荣耀",
       "paid": true,
       "price": "3.00",
       "originPrice": "6.00",
@@ -45,7 +45,7 @@
     },
     {
       "name": " iOS 27超级质感",
-      "plat": "华为鸿蒙4.2",
+      "plat": "鸿蒙4.2",
       "paid": true,
       "price": "6.80",
       "originPrice": "9.00",
@@ -97,7 +97,7 @@
     },
     {
       "name": "鸿蒙空间3D",
-      "plat": "华为&荣耀主题",
+      "plat": "华为&荣耀",
       "paid": false,
       "price": "",
       "originPrice": "",
@@ -146,7 +146,7 @@
     },
     {
       "name": "UltraDepth超级景深",
-      "plat": "华为&荣耀主题",
+      "plat": "华为&荣耀",
       "paid": false,
       "price": "",
       "originPrice": "",
@@ -189,7 +189,7 @@
     },
     {
       "name": "IOS27小组件",
-      "plat": "华为&荣耀主题",
+      "plat": "华为&荣耀",
       "paid": false,
       "price": "",
       "originPrice": "",
